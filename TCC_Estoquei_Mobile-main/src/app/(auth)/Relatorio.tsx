@@ -1,10 +1,34 @@
+import { useState, useCallback } from 'react'
 import { StyleSheet, View, Text, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useFocusEffect } from 'expo-router'
 import { Drawer } from 'expo-router/drawer'
 import { Cores } from '@/constants/Cores'
 import { Fontes } from '@/constants/Fontes'
+import { carregarRelatorio, moeda } from '@/services/estatisticas'
 
 export default function Relatorios(){
+
+    const [dados, setDados] = useState({
+        gastos: 0,
+        gastosFornecedores: 0,
+        receita: 0,
+        lucro: 0,
+        produtosVendidos: 0,
+        ticketMedio: 0,
+        categoriaLider: '-',
+        melhorDia: '-',
+        produtosZerados: 0,
+        estoqueBaixo: 0,
+    })
+
+    useFocusEffect(
+        useCallback(() => {
+            carregarRelatorio()
+                .then(setDados)
+                .catch((erro) => console.log('Erro ao carregar relatório:', erro))
+        }, [])
+    )
 
     return(
         <SafeAreaView style={estilos.conteiner}>
@@ -17,33 +41,29 @@ export default function Relatorios(){
 
                 <View style={estilos.quadrado}>
                     <Text style={estilos.tituloCard}>Gastos</Text>
-                    <Text style={estilos.valorCard}>R$ 740,00</Text>
+                    <Text style={estilos.valorCard}>{moeda(dados.gastos)}</Text>
 
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Fornecedores</Text>
-                        <Text style={estilos.valor}>R$ 640,00</Text>
-                    </View>
-                    <View style={estilos.linhaInfo}>
-                        <Text style={estilos.chave}>Outros</Text>
-                        <Text style={estilos.valor}>R$ 100,00</Text>
+                        <Text style={estilos.valor}>{moeda(dados.gastosFornecedores)}</Text>
                     </View>
                 </View>
 
                 <View style={estilos.quadrado}>
                     <Text style={estilos.tituloCard}>Lucro</Text>
-                    <Text style={estilos.valorCard}>R$ 1.240,00</Text>
+                    <Text style={estilos.valorCard}>{moeda(dados.lucro)}</Text>
 
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Receita total</Text>
-                        <Text style={estilos.valor}>R$ 2.130,00</Text>
+                        <Text style={estilos.valor}>{moeda(dados.receita)}</Text>
                     </View>
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Gastos totais</Text>
-                        <Text style={estilos.valor}>R$ 640,00</Text>
+                        <Text style={estilos.valor}>{moeda(dados.gastos)}</Text>
                     </View>
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Lucro líquido</Text>
-                        <Text style={estilos.valor}>R$ 1.240,00</Text>
+                        <Text style={estilos.valor}>{moeda(dados.lucro)}</Text>
                     </View>
                 </View>
 
@@ -52,19 +72,19 @@ export default function Relatorios(){
 
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Produtos vendidos</Text>
-                        <Text style={estilos.valor}>142 un.</Text>
+                        <Text style={estilos.valor}>{dados.produtosVendidos} un.</Text>
                     </View>
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Ticket médio</Text>
-                        <Text style={estilos.valor}>R$ 24,30</Text>
+                        <Text style={estilos.valor}>{moeda(dados.ticketMedio)}</Text>
                     </View>
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Categoria líder</Text>
-                        <Text style={estilos.valor}>Alimentos</Text>
+                        <Text style={estilos.valor}>{dados.categoriaLider}</Text>
                     </View>
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Melhor dia</Text>
-                        <Text style={estilos.valor}>Sexta-feira</Text>
+                        <Text style={estilos.valor}>{dados.melhorDia}</Text>
                     </View>
                 </View>
 
@@ -73,11 +93,11 @@ export default function Relatorios(){
 
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Produtos zerados</Text>
-                        <Text style={estilos.valor}>2</Text>
+                        <Text style={estilos.valor}>{dados.produtosZerados}</Text>
                     </View>
                     <View style={estilos.linhaInfo}>
                         <Text style={estilos.chave}>Estoque baixo</Text>
-                        <Text style={estilos.valor}>3</Text>
+                        <Text style={estilos.valor}>{dados.estoqueBaixo}</Text>
                     </View>
                 </View>
 

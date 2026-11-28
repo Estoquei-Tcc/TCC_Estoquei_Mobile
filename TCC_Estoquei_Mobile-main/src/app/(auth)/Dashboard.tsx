@@ -1,14 +1,36 @@
+import { useState, useCallback } from 'react'
 import { StyleSheet, View, Text, TouchableOpacity, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { navigate } from 'expo-router/build/global-state/router'
+import { useFocusEffect } from 'expo-router'
 import { useAutenticacao } from '@/hooks/useAutenticacao'
 import { Drawer } from 'expo-router/drawer'
 import { Cores } from '@/constants/Cores'
 import { Fontes } from '@/constants/Fontes'
+import { carregarDashboard, moeda } from '@/services/estatisticas'   
 
 export default function Dashboard(){
 
     const { usuarioContexto } = useAutenticacao()
+
+    const [dados, setDados] = useState({
+        totalProdutos: 0,
+        totalCategorias: 0,
+        vendasHoje: 0,
+        itensVendidosHoje: 0,
+        produtoDestaque: 'Nenhum',
+        alertas: 0,
+        zerados: 0,
+        baixos: 0,
+    })
+
+    useFocusEffect(
+        useCallback(() => {
+            carregarDashboard()
+                .then(setDados)
+                .catch((erro) => console.log('Erro ao carregar dashboard:', erro))
+        }, [])
+    )
 
     const Cadastro = () => {
         navigate('/CadastroProdutos')
@@ -30,27 +52,27 @@ export default function Dashboard(){
                 <View style={estilos.linha}>
                     <View style={estilos.quadrado}>
                         <Text style={estilos.tituloCard}>Total de Produtos</Text>
-                        <Text style={estilos.valorCard}>8</Text>
-                        <Text style={estilos.descricaoCard}>3 categorias</Text>
+                        <Text style={estilos.valorCard}>{dados.totalProdutos}</Text>
+                        <Text style={estilos.descricaoCard}>{dados.totalCategorias} categorias</Text>
                     </View>
 
                     <View style={estilos.quadrado}>
                         <Text style={estilos.tituloCard}>Vendas Hoje</Text>
-                        <Text style={estilos.valorCard}>R$ 312,00</Text>
-                        <Text style={estilos.descricaoCard}>14 itens vendidos</Text>
+                        <Text style={estilos.valorCard}>{moeda(dados.vendasHoje)}</Text>
+                        <Text style={estilos.descricaoCard}>{dados.itensVendidosHoje} itens vendidos</Text>
                     </View>
                 </View>
 
                 <View style={estilos.quadrado}>
                     <Text style={estilos.tituloCard}>Produto em Destaque</Text>
-                    <Text style={estilos.valorCard}>Café premium 500g</Text>
+                    <Text style={estilos.valorCard}>{dados.produtoDestaque}</Text>
                     <Text style={estilos.linkCard}>Ver detalhes</Text>
                 </View>
 
                 <View style={[estilos.quadrado, estilos.destaque]}>
                     <Text style={[estilos.tituloCard, estilos.textoClaro]}>Alertas de Estoque</Text>
-                    <Text style={[estilos.valorCard, estilos.textoClaro]}>5</Text>
-                    <Text style={[estilos.descricaoCard, estilos.textoClaro]}>2 zerados, 3 baixos</Text>
+                    <Text style={[estilos.valorCard, estilos.textoClaro]}>{dados.alertas}</Text>
+                    <Text style={[estilos.descricaoCard, estilos.textoClaro]}>{dados.zerados} zerados, {dados.baixos} baixos</Text>
                 </View>
 
                 <View style={estilos.quadradoGrande}>
