@@ -7,7 +7,7 @@ import { useAutenticacao } from '@/hooks/useAutenticacao'
 import { Drawer } from 'expo-router/drawer'
 import { Cores } from '@/constants/Cores'
 import { Fontes } from '@/constants/Fontes'
-import { carregarDashboard, moeda } from '@/services/estatisticas'   
+import { carregarDashboard, moeda } from '@/services/Estatisticas'   
 
 export default function Dashboard(){
 
